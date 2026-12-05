@@ -156,6 +156,11 @@ function wordCount(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
+// Code-point count: the sealed scorer counts characters, not UTF-16 units.
+function charCount(text: string): number {
+  return [...text].length;
+}
+
 function sentenceCount(text: string): number {
   return (text.match(/[.!?]+/g) ?? []).length;
 }
@@ -169,7 +174,7 @@ function countHits(text: string, markers: string[]): number {
 
 function isValid(a: Assembly): boolean {
   const text = render(a);
-  if (text.length < 1 || text.length > 800) return false;
+  if (charCount(text) < 1 || charCount(text) > 800) return false;
   if (wordCount(text) > 120) return false;
   if (sentenceCount(a.hook) !== 1) return false;
   if (!a.loop.startsWith("In the first thirty seconds")) return false;
@@ -252,7 +257,7 @@ function main(): void {
 
   const text = render(best.assembly);
   console.log(`chosen score: ${best.score}`);
-  console.log(`words: ${wordCount(text)}, chars: ${text.length}`);
+  console.log(`words: ${wordCount(text)}, chars: ${charCount(text)}`);
   console.log("---");
   console.log(text);
 
